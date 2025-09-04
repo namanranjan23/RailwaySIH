@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrainSim AI - Intelligent Railway Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0A2463;
+            --secondary: #3E92CC;
+            --accent: #C33C54;
+            --light: #DAD7CD;
+            --dark: #1E1E24;
+            --success: #2E8B57;
+            --warning: #FFA500;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .train-track {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 20px,
+                #fff 20px,
+                #fff 25px
+            );
+            opacity: 0.2;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        
+        .intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .intro h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .case-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .case-selector {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        .case-button {
+            display: block;
+            width: 100%;
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .case-button:hover {
+            background: #08306b;
+        }
+        
+        .case-button.active {
+            background: var(--secondary);
+        }
+        
+        .case-content {
+            flex: 2;
+            min-width: 500px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 2rem;
+            display: none;
+        }
+        
+        .case-content.active {
+            display: block;
+        }
+        
+        .animation-container {
+            height: 250px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .animation-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2a7ab3;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .info-section {
+            margin: 1.5rem 0;
+        }
+        
+        .info-section h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .outcome-box {
+            background: #e8f4f8;
+            border-left: 4px solid var(--secondary);
+            padding: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            margin: 1.5rem 0;
+        }
+        
+        .outcome-box h4 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 900px) {
+            .case-container {
+                flex-direction: column;
+            }
+            
+            .case-content {
+                min-width: 100%;
+            }
+        }
+        
+        /* Animation Elements */
+        .track {
+            position: absolute;
+            height: 10px;
+            background: #888;
+            border-radius: 5px;
+        }
+        
+        .train {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: left 0.5s linear;
+        }
+        
+        .signal {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            background: #333;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .signal-light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #444;
+            margin: 4px auto;
+        }
+        
+        .station {
+            position: absolute;
+            background: #e0e0e0;
+            border: 2px solid #aaa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Animation Keyframes */
+        @keyframes moveTrain {
+            from { left: -60px; }
+            to { left: 100%; }
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <h1>TrainSim AI</h1>
+            <p>Intelligent Railway Management Through AI Animation</p>
+        </div>
+        <div class="train-track"></div>
+    </header>
+    
+    <div class="container">
+        <div class="intro">
+            <h2>Optimizing Railway Efficiency with AI</h2>
+            <p>This interactive showcase demonstrates how artificial intelligence can solve complex railway management challenges through intelligent decision-making and strategic planning.</p>
+            <p>Select a case below to view the animation and understand how AI improves railway operations.</p>
+        </div>
+        
+        <div class="case-container">
+            <div class="case-selector">
+                <button class="case-button active" onclick="showCase(1)">
+                    Case 1: Fast Express vs Slow Local
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="case-button" onclick="showCase(2)">
+                    Case 2: Two Express Trains at Junction
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button class="case-button" onclick="showCase(3)">
+                    Case 3: Platform Conflict
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <div class="case-content active" id="case1">
+                <h2>Case 1: Fast Express vs Slow Local (Same Direction)</h2>
+                
+                <div class="animation-container" id="animation1">
+                    <!-- Animation will be rendered here -->
+                </div>
+                
+                <div class="animation-controls">
+                    <button class="btn btn-primary" onclick="playAnimation(1)">Play Animation</button>
+                    <button class="btn btn-outline" onclick="resetAnimation(1)">Reset</button>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Case Overview</h3>
+                    <p>Two trains are on the same track direction (Down line). A slow Local train is ahead, and a fast Express is coming behind it. Without intervention, the Express would be forced to slow down, causing significant delays.</p>
+                </div>
+                
+                <div class="info-section">
+                    <h3>AI Decision-Making Process</h3>
+                    <p>The AI predicts the Express will get delayed if stuck behind the Local. At the next station, it routes the Local to the platform line and gives the Express a straight-through green signal on the main line. Once the Express passes, the Local is allowed to continue.</p>
+                </div>
+                
+                <div class="outcome-box">
+                    <h4>Expected Outcome</h4>
+                    <p><i class="fas fa-check-circle" style="color: var(--success);"></i> Express remains on time with no delay</p>
+                    <p><i class="fas fa-clock" style="color: var(--warning);"></i> Local train experiences minimal delay (2-3 minutes)</p>
+                    <p><i class="fas fa-tachometer-alt" style="color: var(--secondary);"></i> Optimal use of infrastructure and maximum passenger satisfaction</p>
+                </div>
+            </div>
+            
+            <div class="case-content" id="case2">
+                <h2>Case 2: Two Express Trains at a Junction (Both Same Priority)</h2>
+                
+                <div class="animation-container" id="animation2">
+                    <!-- Animation will be rendered here -->
+                </div>
+                
+                <div class="animation-controls">
+                    <button class="btn btn-primary" onclick="playAnimation(2)">Play Animation</button>
+                    <button class="btn btn-outline" onclick="resetAnimation(2)">Reset</button>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Case Overview</h3>
+                    <p>Two express trains approach the same junction from different directions. Train A is arriving on time, while Train B is already 2-3 hours late. Both need to pass through the same junction line.</p>
+                </div>
+                
+                <div class="info-section">
+                    <h3>AI Decision-Making Process</h3>
+                    <p>The AI first checks priority class (both are Express, so same priority). Then it checks delay status: Train A has 0 min delay, Train B has 180 min delay. The AI decides to give the green signal to Train B first because further delay would impact passengers, connections, and timetable recovery more significantly.</p>
+                </div>
+                
+                <div class="outcome-box">
+                    <h4>Expected Outcome</h4>
+                    <p><i class="fas fa-bolt" style="color: var(--success);"></i> Train B reduces its delay (makes up some lost time)</p>
+                    <p><i class="fas fa-clock" style="color: var(--warning);"></i> Train A gets slightly delayed but still manageable</p>
+                    <p><i class="fas fa-users" style="color: var(--secondary);"></i> Overall passenger service improves as AI minimizes total system delay</p>
+                </div>
+            </div>
+            
+            <div class="case-content" id="case3">
+                <h2>Case 3: Platform Conflict at a Busy Station</h2>
+                
+                <div class="animation-container" id="animation3">
+                    <!-- Animation will be rendered here -->
+                </div>
+                
+                <div class="animation-controls">
+                    <button class="btn btn-primary" onclick="playAnimation(3)">Play Animation</button>
+                    <button class="btn btn-outline" onclick="resetAnimation(3)">Reset</button>
+                </div>
+                
+                <div class="info-section">
+                    <h3>Case Overview</h3>
+                    <p>Train A (Passenger) is arriving on time and needs Platform 1. Train B (Express) is running late and is also scheduled for Platform 1. Only one platform is free at the moment, creating a conflict.</p>
+                </div>
+                
+                <div class="info-section">
+                    <h3>AI Decision-Making Process</h3>
+                    <p>The AI checks the schedule and platform availability. While Train B has higher priority, the AI predicts that if it takes Platform 1 now, Train A will be stuck outside the station, blocking other trains. So it reroutes Train B to an alternate platform (Platform 2) or makes it wait briefly.</p>
+                </div>
+                
+                <div class="outcome-box">
+                    <h4>Expected Outcome</h4>
+                    <p><i class="fas fa-check-circle" style="color: var(--success);"></i> Train A avoids unnecessary delay and maintains punctuality</p>
+                    <p><i class="fas fa-clock" style="color: var(--warning);"></i> Train B faces a small wait or uses a different platform</p>
+                    <p><i class="fas fa-project-diagram" style="color: var(--secondary);"></i> Station remains smooth with no congestion or mainline blocking</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>TrainSim AI - Hackathon Project Presentation</p>
+        <p>Intelligent Railway Management System</p>
+    </footer>
+
+    <script>
+        // Show/hide cases
+        function showCase(caseNumber) {
+            document.querySelectorAll('.case-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.case-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            document.getElementById('case' + caseNumber).classList.add('active');
+            document.querySelectorAll('.case-button')[caseNumber - 1].classList.add('active');
+            
+            // Reset all animations when switching cases
+            resetAnimation(1);
+            resetAnimation(2);
+            resetAnimation(3);
+        }
+        
+        // Animation functions for each case
+        function playAnimation(caseNum) {
+            resetAnimation(caseNum);
+            
+            const animationContainer = document.getElementById('animation' + caseNum);
+            animationContainer.innerHTML = '';
+            
+            switch(caseNum) {
+                case 1:
+                    animateCase1(animationContainer);
+                    break;
+                case 2:
+                    animateCase2(animationContainer);
+                    break;
+                case 3:
+                    animateCase3(animationContainer);
+                    break;
+            }
+        }
+        
+        function resetAnimation(caseNum) {
+            const animationContainer = document.getElementById('animation' + caseNum);
+            animationContainer.innerHTML = '';
+            
+            // Reinitialize the static elements for the case
+            switch(caseNum) {
+                case 1:
+                    initCase1(animationContainer);
+                    break;
+                case 2:
+                    initCase2(animationContainer);
+                    break;
+                case 3:
+                    initCase3(animationContainer);
+                    break;
+            }
+        }
+        
+        // Case 1 Animation
+        function initCase1(container) {
+            // Create tracks
+            const mainTrack = document.createElement('div');
+            mainTrack.className = 'track';
+            mainTrack.style.width = '80%';
+            mainTrack.style.top = '40%';
+            mainTrack.style.left = '10%';
+            container.appendChild(mainTrack);
+            
+            const platformTrack = document.createElement('div');
+            platformTrack.className = 'track';
+            platformTrack.style.width = '30%';
+            platformTrack.style.top = '70%';
+            platformTrack.style.left = '40%';
+            container.appendChild(platformTrack);
+            
+            // Create station
+            const station = document.createElement('div');
+            station.className = 'station';
+            station.style.width = '100px';
+            station.style.height = '60px';
+            station.style.top = '60%';
+            station.style.left = '60%';
+            station.textContent = 'Station';
+            container.appendChild(station);
+            
+            // Create signals
+            const signal1 = document.createElement('div');
+            signal1.className = 'signal';
+            signal1.style.top = '30%';
+            signal1.style.left = '40%';
+            
+            const signal1Light = document.createElement('div');
+            signal1Light.className = 'signal-light';
+            signal1Light.id = 'signal1-light';
+            signal1Light.style.background = 'red';
+            signal1.appendChild(signal1Light);
+            container.appendChild(signal1);
+            
+            // Create trains
+            const localTrain = document.createElement('div');
+            localTrain.className = 'train';
+            localTrain.style.background = '#3E92CC';
+            localTrain.style.top = '37%';
+            localTrain.style.left = '30%';
+            localTrain.textContent = 'Local';
+            localTrain.id = 'local-train';
+            container.appendChild(localTrain);
+            
+            const expressTrain = document.createElement('div');
+            expressTrain.className = 'train';
+            expressTrain.style.background = '#C33C54';
+            expressTrain.style.top = '37%';
+            expressTrain.style.left = '10%';
+            expressTrain.textContent = 'Express';
+            expressTrain.id = 'express-train';
+            container.appendChild(expressTrain);
+        }
+        
+        function animateCase1(container) {
+            initCase1(container);
+            
+            // Animate the trains
+            const localTrain = document.getElementById('local-train');
+            const expressTrain = document.getElementById('express-train');
+            const signalLight = document.getElementById('signal1-light');
+            
+            // Initial pause
+            setTimeout(() => {
+                expressTrain.style.animation = 'moveTrain 5s linear forwards';
+            }, 1000);
+            
+            // Local train moves to platform
+            setTimeout(() => {
+                signalLight.style.background = 'green';
+                localTrain.style.top = '67%';
+                localTrain.style.left = '40%';
+            }, 3000);
+            
+            // Express train passes
+            setTimeout(() => {
+                expressTrain.style.left = '80%';
+            }, 6000);
+            
+            // Local train returns to main track
+            setTimeout(() => {
+                localTrain.style.top = '37%';
+                localTrain.style.left = '70%';
+            }, 8000);
+        }
+        
+        // Case 2 Animation
+        function initCase2(container) {
+            // Create elements for case 2
+            const junction = document.createElement('div');
+            junction.style.position = 'absolute';
+            junction.style.top = '40%';
+            junction.style.left = '50%';
+            junction.style.width = '80px';
+            junction.style.height = '80px';
+            junction.style.background = '#888';
+            junction.style.borderRadius = '8px';
+            junction.style.transform = 'rotate(45deg)';
+            container.appendChild(junction);
+            
+            // Add more elements as needed...
+            
+            const trainA = document.createElement('div');
+            trainA.className = 'train';
+            trainA.style.background = '#3E92CC';
+            trainA.style.top = '30%';
+            trainA.style.left = '70%';
+            trainA.textContent = 'Train A';
+            trainA.id = 'train-a';
+            container.appendChild(trainA);
+            
+            const trainB = document.createElement('div');
+            trainB.className = 'train';
+            trainB.style.background = '#C33C54';
+            trainB.style.top = '60%';
+            trainB.style.left = '20%';
+            trainB.textContent = 'Train B';
+            trainB.id = 'train-b';
+            container.appendChild(trainB);
+        }
+        
+        function animateCase2(container) {
+            initCase2(container);
+            
+            // Animation logic for case 2
+            const trainA = document.getElementById('train-a');
+            const trainB = document.getElementById('train-b');
+            
+            setTimeout(() => {
+                trainB.style.animation = 'moveTrain 6s linear forwards';
+            }, 1000);
+            
+            setTimeout(() => {
+                trainA.style.animation = 'moveTrain 5s linear forwards';
+            }, 4000);
+        }
+        
+        // Case 3 Animation
+        function initCase3(container) {
+            // Create elements for case 3
+            const platform1 = document.createElement('div');
+            platform1.className = 'station';
+            platform1.style.width = '120px';
+            platform1.style.height = '70px';
+            platform1.style.top = '30%';
+            platform1.style.left = '30%';
+            platform1.textContent = 'Platform 1';
+            container.appendChild(platform1);
+            
+            const platform2 = document.createElement('div');
+            platform2.className = 'station';
+            platform2.style.width = '120px';
+            platform2.style.height = '70px';
+            platform2.style.top = '60%';
+            platform2.style.left = '60%';
+            platform2.textContent = 'Platform 2';
+            container.appendChild(platform2);
+            
+            const trainA = document.createElement('div');
+            trainA.className = 'train';
+            trainA.style.background = '#3E92CC';
+            trainA.style.top = '25%';
+            trainA.style.left = '10%';
+            trainA.textContent = 'Train A';
+            trainA.id = 'train-a-case3';
+            container.appendChild(trainA);
+            
+            const trainB = document.createElement('div');
+            trainB.className = 'train';
+            trainB.style.background = '#C33C54';
+            trainB.style.top = '55%';
+            trainB.style.left = '10%';
+            trainB.textContent = 'Train B';
+            trainB.id = 'train-b-case3';
+            container.appendChild(trainB);
+        }
+        
+        function animateCase3(container) {
+            initCase3(container);
+            
+            // Animation logic for case 3
+            const trainA = document.getElementById('train-a-case3');
+            const trainB = document.getElementById('train-b-case3');
+            
+            setTimeout(() => {
+                trainA.style.left = '30%';
+            }, 1000);
+            
+            setTimeout(() => {
+                trainB.style.left = '60%';
+            }, 3000);
+        }
+        
+        // Initialize animations on page load
+        window.onload = function() {
+            initCase1(document.getElementById('animation1'));
+            initCase2(document.getElementById('animation2'));
+            initCase3(document.getElementById('animation3'));
+        };
+    </script>
+</body>
+</html>
